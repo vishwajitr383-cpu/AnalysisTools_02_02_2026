@@ -8,23 +8,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:frontend/main.dart';
+import 'package:frontend/core/api_client.dart';
+import 'package:frontend/core/auth_storage.dart';
+import 'package:frontend/repositories/auth_repository.dart';
+import 'package:frontend/screens/auth/auth_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('shows CareerPortal sign-in', (WidgetTester tester) async {
+    final storage = AuthStorage();
+    final api = ApiClient(
+      authStorage: storage,
+      baseUrl: 'http://localhost:8080',
+    );
+    final repository = AuthRepository(api, storage);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AuthScreen(repository: repository, onAuthenticated: (_) {}),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('CareerPortal'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
   });
 }

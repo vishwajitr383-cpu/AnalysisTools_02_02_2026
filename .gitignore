@@ -1,0 +1,4 @@
+/backend/target/
+/backend/data/
+/backend/.env
+/backend/.env.*
